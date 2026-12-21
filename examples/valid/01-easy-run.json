@@ -1,0 +1,12 @@
+{
+  "distance": 10000,
+  "time": 3000,
+  "intensity": {
+    "heart_rate": {
+      "type": "heart_rate",
+      "value": 145,
+      "unit": "bpm",
+      "category": "internal"
+    }
+  }
+}

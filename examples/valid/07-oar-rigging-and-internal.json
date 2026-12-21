@@ -1,0 +1,35 @@
+{
+  "distance": 10000,
+  "intensity": {
+    "oar_length": {
+      "type": "oar_length",
+      "value": 288,
+      "unit": "cm",
+      "category": "external"
+    },
+    "oar_inboard": {
+      "type": "oar_inboard",
+      "value": 88,
+      "unit": "cm",
+      "category": "external"
+    },
+    "cadence": {
+      "type": "cadence",
+      "value": 22,
+      "unit": "/min",
+      "category": "external"
+    },
+    "percent_hrmax": {
+      "type": "percent_hrmax",
+      "value": 65,
+      "unit": "%hrmax",
+      "category": "internal"
+    },
+    "lactate": {
+      "type": "lactate",
+      "value": 2.1,
+      "unit": "mmol/ml",
+      "category": "internal"
+    }
+  }
+}

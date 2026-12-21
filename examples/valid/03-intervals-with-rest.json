@@ -1,0 +1,41 @@
+{
+  "distance": 8000,
+  "time": 2400,
+  "subintervals": [
+    {
+      "distance": 1000,
+      "intensity": {
+        "speed": {
+          "type": "speed",
+          "value": 17.142857142857142,
+          "unit": "km/h",
+          "category": "external"
+        }
+      },
+      "rest": {
+        "time": 120,
+        "intensity": {
+          "zone_5": {
+            "type": "zone_5",
+            "value": 1,
+            "unit": "AU",
+            "category": "internal"
+          }
+        }
+      },
+      "number_of_sets": 4
+    },
+    {
+      "distance": 2000,
+      "intensity": {
+        "zone_5": {
+          "type": "zone_5",
+          "value": 1,
+          "unit": "AU",
+          "category": "internal"
+        }
+      },
+      "number_of_sets": 1
+    }
+  ]
+}

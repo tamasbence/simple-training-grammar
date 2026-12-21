@@ -1,0 +1,18 @@
+{
+  "error": {
+    "name": "SyntaxError",
+    "message": "Expected \"°C\" but \"x\" found.",
+    "location": {
+      "start": {
+        "offset": 2,
+        "line": 1,
+        "column": 3
+      },
+      "end": {
+        "offset": 3,
+        "line": 1,
+        "column": 4
+      }
+    }
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "error": {
+    "name": "SyntaxError",
+    "message": "distance is already defined.",
+    "location": null
+  }
+}

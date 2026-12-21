@@ -1,0 +1,320 @@
+// Simple Training Description Grammar
+// ==========================
+//
+// Author: Bence Tamas
+
+Expression
+  = IntervalBody
+
+Interval
+  = sets:Integer _ "x" _ body:IntervalTail { body["number_of_sets"] = sets ; return body; }
+  / body:IntervalTail { body["number_of_sets"] = 1 ; return body; }
+
+IntervalTail
+  = body:IntervalBody _ rest:Rest? {
+      if (rest === null) { return body; }
+      body["rest"] = rest;
+      return body;
+  }
+
+IntervalBody
+  = head:IntervalInfo _ tail:(IntervalBody)* {
+      return tail.reduce(function(result, element) {
+        for (var i=0; i < Object.keys(element).length; i++) {
+          var key = Object.keys(element)[i];
+          if (key in result) {
+            if (Array.isArray(result[key])) {
+              result[key] = result[key].concat(element[key]);
+            } else if (typeof result[key] === "object") {
+              var object = element[key];
+              for (var j=0; j < Object.keys(object).length; j++) {
+                var key2 = Object.keys(object)[j];
+                if (key2 in result[key]) {
+                  throw new SyntaxError(key2 + " " + key + " type is already defined.");
+                } else {
+                  result[key][key2] = object[key2];
+                }
+              }
+            } else {
+              throw new SyntaxError(key + " is already defined.");
+            }
+          } else {
+            result[key] = element[key];
+          }
+        }
+        return result;
+      }, head);
+    }
+
+Rest
+  = "/" rest:(_ Rest1)+ {
+    var result = {};
+    for (var i=0 ; i < rest.length ; i++) {
+      for (var j=0; j < Object.keys(rest[i][1]).length; j++) {
+        var key = Object.keys(rest[i][1])[j];
+        if (key in result) {
+          throw new SyntaxError(key + " is already defined for the rest.");
+        } else {
+          result[key] = rest[i][1][key];
+        }
+      }
+    }
+    return result;
+  }
+
+Rest1 "rest info"
+  = RepetitionIntensityCombinedJson
+  / IntensityJson
+  / TimeJson
+  / DistanceJson
+  / RepetitionJson
+
+IntervalInfo
+  = info:AtomicInfo { return info; }
+
+AtomicInfo
+  = RepetitionIntensityCombinedJson
+  / IntensityJson
+  / TimeJson
+  / DistanceJson
+  / RepetitionJson
+  / CommentJson
+  / TagJson
+  / SubIntervals
+  / EnvironmentalFactor
+
+EnvironmentalFactor
+  = Wind
+  / Current
+  / WaveSize
+  / Temperature
+
+Wind
+  = "*" { return {"wind_direction": "*", "wind_speed": 5}; }
+  / direction:WindDirection speed:WindSpeed { return { "wind_direction": direction, "wind_speed": speed }; }
+WindDirection "wind direction"
+  = "^>" { return "45"; }
+  / "^" { return "0"; }
+  / ",>" { return "135"; }
+  / ">" { return "90"; }
+  / "," { return "180"; }
+  / "<^" { return "315"; }
+  / "<," { return "225"; }
+  / "<" { return "270"; }
+  / "x" { return "*"; }
+WindSpeed "wind speed"
+  = speed:("-")* { var classification = speed.length;
+      if (classification === 0) { return 5; }
+      else if (classification <= 4) { return classification * 10; }
+      else if (classification <= 7) { return 4 * 10 + (classification-4)*20; }
+      else { throw new SyntaxError("Maximum 7 markers are allowed for wind speed."); }
+    }
+
+Current
+  = "=*" { return {"current_direction" : "*", "current_speed": 0}; }
+  / "=" speed:("<")+ { var classification = speed.length;
+      if (classification <= 5) { return {"current_direction" : "=<", "current_speed": classification*2}; }
+      else { throw new SyntaxError("Maximum 5 markers are allowed for current speed."); }
+    }
+  / "=" speed:(">")+ { var classification = speed.length;
+      if (classification <= 5) { return {"current_direction" : "=>", "current_speed": classification*2}; }
+      else { throw new SyntaxError("Maximum 5 markers are allowed for current speed."); }
+    }
+  / "=" { return {"current_direction" : "*", "current_speed": 0}; }
+
+WaveSize
+  = "_" { return {"wave_size": 0}; }
+  / size:("~")+ { var classification = size.length;
+      if (classification < 4) { return {"wave_size": classification}; }
+      else { throw new SyntaxError("Maximum 3 markers are allowed for wave size."); }
+    }
+
+Temperature
+  = temp:Integer _ "°C" { return { "temperature": temp }; }
+
+SubIntervals "subintervals"
+  = "(" intervals:IntervalSequence ")" {return intervals;}
+
+IntervalSequence "intervals"
+  = head:Interval _ tail:(";" _ IntervalSequence)? {
+    if (tail === null) {
+      return { "subintervals": [head]};
+    } else {
+      return { "subintervals": [head].concat(tail[2]["subintervals"])};
+    }
+  }
+
+IntensityJson "intensity"
+  = "@"? intensity:Intensity { return { "intensity" : intensity}; }
+
+DistanceJson "distance"
+  = distance:Distance { return {"distance": distance}; }
+
+TimeJson "time"
+  = time:Time { return {"time": time}; }
+
+CommentJson "comment"
+  = comment:Comment { return {"comment": comment}; }
+
+TagJson "tag"
+  = tag:Tag { return {"tags": tag}; }
+
+RepetitionIntensityCombinedJson "reps and intensity"
+  = reps:Integer _ "@" _ intensity:Intensity { if (reps < 1) { throw new SyntaxError("At least 1 repetition is required.");} return { "repetitions": reps, "intensity" : intensity}; }
+
+Intensity
+  = PowerIntensity
+  / PowerPercentIntensity
+  / SpeedIntensity
+  / SpeedPercentIntensity
+  / PaceIntensity
+  / KgIntensity
+  / DragFactorIntensity
+  / InOutboardIntensity
+  / ResistancePercentIntensity
+  / RM1PercentIntensity
+  / CadenceIntensity
+  / Vo2Intensity
+  / Vo2PercentIntensity
+  / HrIntensity
+  / HrPercentIntensity
+  / Smo2PercentIntensity
+  / LactateIntensity
+  / Zone5ModelIntensity
+  / RecoveryIntensity
+  / OtherIntensity
+  / RPEScore
+
+PowerIntensity
+  = power:Integer _ [wW] { if (power < 0 || power > 1400) {throw new SyntaxError("Power must be between 0 and 1400W.");} return { "power": { "type": "power", "value": power, "unit": "W", "category": "external"}}; }
+PowerPercentIntensity
+  = pp:Integer _ "%" [Ww] { if (pp < 0 || pp > 100) {throw new SyntaxError("Percentage must be between 0 and 100.")};return { "percent_power": { "type": "percent_power", "value": pp, "unit": "W/W %", "category": "external"}}; }
+SpeedIntensity
+  = speed:Float03 _ "km/h" { if (speed < 0 || speed > 65) {throw new SyntaxError("Speed must be between 0 and 65km/h.");} return { "speed": { "type": "speed", "value": speed, "unit": "km/h", "category": "external"}}; }
+  / speed:Float03 _ "m/s" { if (speed < 0 || speed > 25) {throw new SyntaxError("Speed must be between 0 and 25m/s.");} return { "speed": { "type": "speed", "value": speed*3.6, "unit": "km/h", "category": "external"}}; }
+SpeedPercentIntensity
+  = pp:Integer _ "%km/h" { if (pp < 0 || pp > 100) {throw new SyntaxError("Percentage must be between 0 and 100.")};return { "percent_speed": { "type": "percent_speed", "value": pp, "unit": "km/h/km/h %", "category": "external"}}; }
+  / pp:Integer _ "%m/s" { if (pp < 0 || pp > 100) {throw new SyntaxError("Percentage must be between 0 and 100.")};return { "percent_speed": { "type": "percent_speed", "value": pp, "unit": "km/h/km/h %", "category": "external"}}; }
+PaceIntensity
+  = pace:Time _ "/500m" { if (pace < 30 || pace > 600) {throw new SyntaxError("Pace must be between 30\" and 10'.");} return { "speed": { "type": "speed", "value": 500/pace*3.6, "unit": "km/h", "category": "external"}}; }
+  / pace:Time _ "/1000m" { if (pace < 60 || pace > 1200) {throw new SyntaxError("Pace must be between 60\" and 20'.");} return { "speed": { "type": "speed", "value": 1000/pace*3.6, "unit": "km/h", "category": "external"}}; }
+  / pace:Time _ "/1k" "m"? { if (pace < 60 || pace > 1200) {throw new SyntaxError("Pace must be between 60\" and 20'.");} return { "speed": { "type": "speed", "value": 1000/pace*3.6, "unit": "km/h", "category": "external"}}; }
+KgIntensity
+  = kg:Float01 _ "kg" { if (kg < 0 || kg > 500) {throw new SyntaxError("Weight must be between 0 and 500kg.");} return { "weight": { "type": "weight", "value": kg, "unit": "kg", "category": "external"}}; }
+DragFactorIntensity
+  = df:Integer _ "DF" { return { "drag_factor": { "type": "drag_factor", "value": df, "unit": "AU", "category": "external"}}; }
+InOutboardIntensity
+  = full:Float03 _ "/" _ inb:Float03 { if (full < 270 || full > 390 || inb < 80 || inb > 140) {throw new SyntaxError("Oar length/inboard out of value range.");} return { "oar_length": { "type": "oar_length", "value": full, "unit": "cm", "category": "external"}, "oar_inboard": { "type": "oar_inboard", "value": inb, "unit": "cm", "category": "external"}}; }
+  / full:Float03 _ "cm" _ "/" _ inb:Float03 _ "cm" { if (full < 270 || full > 390 || inb < 80 || inb > 140) {throw new SyntaxError("Oar length/inboard out of value range.");} return { "oar_length": { "type": "oar_length", "value": full, "unit": "cm", "category": "external"}, "oar_inboard": { "type": "oar_inboard", "value": inb, "unit": "cm", "category": "external"}}; }
+  / full:Float03 _ "m" _ "/" _ inb:Float03 _ "m" { if (full < 2.7 || full > 3.9 || inb < 0.8 || inb > 1.4) {throw new SyntaxError("Oar length/inboard out of value range.");} return { "oar_length": { "type": "oar_length", "value": full*100, "unit": "cm", "category": "external"}, "oar_inboard": { "type": "oar_inboard", "value": inb*100, "unit": "cm", "category": "external"}}; }
+ResistancePercentIntensity
+  = pp:Integer _ "%R" { if (pp < 0 || pp > 100) {throw new SyntaxError("Percentage must be between 0 and 100.")};return { "percent_resistant": { "type": "percent_resistant", "value": pp, "unit": "%", "category": "external"}}; }
+RM1PercentIntensity
+  = pp:Integer _ "%1RM" { if (pp < 0 || pp > 100) {throw new SyntaxError("Percentage must be between 0 and 100.")};return { "percent_1rm": { "type": "percent_1rm", "value": pp, "unit": "%", "category": "external"}}; }
+CadenceIntensity
+  = spm:Integer _ "spm" { if (spm < 5 || spm > 60) {throw new SyntaxError("Spm must be between 5 and 60.");} return { "cadence": { "type": "cadence", "value": spm, "unit": "/min", "category": "external"}}; }
+  / rpm:Integer _ "spm" { if (rpm < 50 || rpm > 160) {throw new SyntaxError("Rpm must be between 50 and 160.");} return { "cadence": { "type": "cadence", "value": rpm, "unit": "/min", "category": "external"}}; }
+  / cadence:Integer _ "/min" { if (cadence < 5 || cadence > 200) {throw new SyntaxError("Cadence must be between 5 and 200.");} return { "cadence": { "type": "cadence", "value": cadence, "unit": "/min", "category": "external"}}; }
+Vo2Intensity
+  = vo2:Float01 _ "ml/min/kg" { if (vo2 < 25 || vo2 > 90) {throw new SyntaxError("Vo2 must be between 25 and 90.");} return { "vo2": { "type": "vo2", "value": vo2, "unit": "ml/min/kg", "category": "internal"}}; }
+  / vo2:Float01 _ "ml/kg/min" { if (vo2 < 25 || vo2 > 90) {throw new SyntaxError("Vo2 must be between 25 and 90.");} return { "vo2": { "type": "vo2", "value": vo2, "unit": "ml/min/kg", "category": "internal"}}; }
+Vo2PercentIntensity
+  = pp:Integer _ "%V" [oO] "2" "max"? { if (pp < 0 || pp > 100) {throw new SyntaxError("Percentage must be between 0 and 100.")};return { "percent_vo2max": { "type": "percent_vo2max", "value": pp, "unit": "%vo2max", "category": "internal"}}; }
+HrIntensity
+  = hr:Integer _ "bpm" { if (hr < 80 || hr > 220) {throw new SyntaxError("Heart rate must be between 80 and 220.");} return { "heart_rate": { "type": "heart_rate", "value": hr, "unit": "bpm", "category": "internal"}}; }
+  / hr:Integer _ "hr" { if (hr < 80 || hr > 220) {throw new SyntaxError("Heart rate must be between 80 and 220.");} return { "heart_rate": { "type": "heart_rate", "value": hr, "unit": "bpm", "category": "internal"}}; }
+HrPercentIntensity
+  = pp:Integer _ "%" [hH] [rR] "max"? { if (pp < 0 || pp > 100) {throw new SyntaxError("Percentage must be between 0 and 100.")};return { "percent_hrmax": { "type": "percent_hrmax", "value": pp, "unit": "%hrmax", "category": "internal"}}; }
+Smo2PercentIntensity
+  = pp:Integer _ "%S" [mM] [oO] "2" { if (pp < 0 || pp > 100) {throw new SyntaxError("Percentage must be between 0 and 100.")};return { "percent_smo2": { "type": "percent_smo2", "value": pp, "unit": "%smo2", "category": "internal"}}; }
+LactateIntensity
+  = lactate:Float01 _ "mmol" "/ml"? { if (lactate < 0 || lactate > 25) {throw new SyntaxError("Blood lactate must be between 0 and 25.");} return { "lactate": { "type": "lactate", "value": lactate, "unit": "mmol/ml", "category": "internal"}}; }
+Zone5ModelIntensity
+  = [zZ] "1" { return { "zone_5": { "type": "zone_5", "value": 1, "unit": "AU", "category": "internal"}}; }
+  / [zZ] "2" { return { "zone_5": { "type": "zone_5", "value": 2, "unit": "AU", "category": "internal"}}; }
+  / [zZ] "3" { return { "zone_5": { "type": "zone_5", "value": 3, "unit": "AU", "category": "internal"}}; }
+  / [zZ] "4" { return { "zone_5": { "type": "zone_5", "value": 4, "unit": "AU", "category": "internal"}}; }
+  / [zZ] "5" { return { "zone_5": { "type": "zone_5", "value": 1, "unit": "AU", "category": "internal"}}; }
+RecoveryIntensity
+  = "Z0" { return { "zone_5": { "type": "zone_5", "value": 0, "unit": "AU", "category": "internal"}}; }
+OtherIntensity
+  = int:Float03 _ "AU" { return { "other_intensity": { "type": "other_intensity", "value": int, "unit": "AU", "category": "external"}}; }
+RPEScore
+  = score:Integer _ [rR] [pP] [eE] { if (score < 1 || score > 10) {throw new SyntaxError("RPE score must be between 1 and 10.");} return { "rpe": { "type": "rpe", "value": score, "unit": "AU", "category": "internal"}}; }
+
+Distance "distance"
+  = km:Float03 "km" {
+      if (km > 500 || km < 0) {throw new SyntaxError("Distance in km should be between 0 and 500.")};
+      return Math.trunc(km*1000);
+    }
+  / m:Integer "m" {
+  	  var dist = parseInt(m);
+      if (dist > 50000 || dist < 0) {throw new SyntaxError("Distance in m should be between 0 and 50000.")};
+      return dist;
+  	}
+
+Time "time"
+  = t:TimeHHMMSSs { return t; }
+  / t:TimeHHMMSS { return t; }
+  / t: TimeMMSS { return t; }
+  / t: TimeMMSSs { return t; }
+  / t: TimeMM { return t; }
+  / t: TimeSS { return t; }
+
+TimeHHMMSSs "time"
+  = hour:OneOrTwoDigitMin ":" seconds:TimeMMSSs {return hour*3600+seconds; }
+
+TimeHHMMSS "time"
+  = hour:OneOrTwoDigitMin "h" seconds:TimeMMSS {return hour*3600+seconds; }
+
+TimeMMSS "time"
+  = minute:OneOrTwoDigitMin "'" second:(TwoDigitMin) "." millis:OneDigit "\"" { return minute*60+second+millis/10; }
+  / minute:OneOrTwoDigitMin "'" second:(TwoDigitMin) "\"" { return minute*60+second; }
+
+TimeMMSSs "time"
+  = minute:OneOrTwoDigitMin ":" second:(TwoDigitMin) "." millis:OneDigit { return minute*60+second+millis/10; }
+  / minute:OneOrTwoDigitMin ":" second:(TwoDigitMin) { return minute*60+second; }
+
+TimeMM "time"
+  = minute: Integer "'" { if (minute > 999) { throw new SyntaxError("You can define times below 999' in this format."); } return minute*60;  }
+
+TimeSS "time"
+  = second:OneOrTwoDigitMin "\"" {return second; }
+
+OneOrTwoDigitMin "number"
+  = twodigit:TwoDigitMin { return twodigit; }
+  / onedigit:OneDigit { return onedigit; }
+
+TwoDigitMin "number"
+  = digits:([0-5][0-9]) { return parseInt(digits[0]+digits[1]); }
+
+Comment "comment"
+  = hashtag1: "##" comment:[^#]* hashtag2:"##" { return comment.join(""); }
+
+Tag "tag"
+  = hashtag:"#" key:[^= \t\n\r]* _ "=" _ value:[^= \t\n\r]* { var k = key.join(""); var d={}; d[k] = value.join(""); return d; }
+  / hashtag:"#" key:[^= \t\n\r]* { var k = key.join(""); var d={}; d[k]=null; return d; }
+
+RepetitionJson "repetitions"
+ = integer:Integer _ "reps" { if (integer < 1) { throw new SyntaxError("At least 1 repetition is required.");}return {"repetitions": integer} }
+
+Float03
+  = float:Float33 { return float; }
+  / float:Float22 { return float; }
+  / float:Float01 { return float; }
+Float33
+  = integer:Integer "." dec1:OneDigit dec2:OneDigit dec3:OneDigit { return integer+dec1/10.0+dec2/100.0+dec3/1000.0; }
+Float22
+  = integer:Integer "." dec1:OneDigit dec2:OneDigit { return integer+dec1/10.0+dec2/100.0; }
+Float01
+  = integer:Integer "." decimal:OneDigit { return integer+decimal/10.0; }
+  / integer:Integer { return integer; }
+
+OneDigit "number"
+  = digit: [0-9] { return parseInt(digit); }
+
+Integer "integer"
+  = _ [0-9]+ { if (text()[0] === "0") {throw new SyntaxError("Integer starting with 0 digit.")} return parseInt(text(), 10); }
+
+_ "whitespace"
+  = [ \t\n\r]*

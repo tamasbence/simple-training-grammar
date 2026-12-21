@@ -1,0 +1,24 @@
+{
+  "distance": 12000,
+  "time": 3900,
+  "intensity": {
+    "speed": {
+      "type": "speed",
+      "value": 14.4,
+      "unit": "km/h",
+      "category": "external"
+    },
+    "cadence": {
+      "type": "cadence",
+      "value": 20,
+      "unit": "/min",
+      "category": "external"
+    },
+    "zone_5": {
+      "type": "zone_5",
+      "value": 2,
+      "unit": "AU",
+      "category": "internal"
+    }
+  }
+}

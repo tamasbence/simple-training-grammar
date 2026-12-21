@@ -1,0 +1,42 @@
+{
+  "subintervals": [
+    {
+      "repetitions": 8,
+      "intensity": {
+        "percent_1rm": {
+          "type": "percent_1rm",
+          "value": 70,
+          "unit": "%",
+          "category": "external"
+        }
+      },
+      "rest": {
+        "time": 120
+      },
+      "number_of_sets": 3
+    },
+    {
+      "repetitions": 10,
+      "intensity": {
+        "weight": {
+          "type": "weight",
+          "value": 40,
+          "unit": "kg",
+          "category": "external"
+        }
+      },
+      "rest": {
+        "time": 90
+      },
+      "number_of_sets": 3
+    }
+  ],
+  "intensity": {
+    "rpe": {
+      "type": "rpe",
+      "value": 7,
+      "unit": "AU",
+      "category": "internal"
+    }
+  }
+}

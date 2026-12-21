@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Simple training grammar – browser demo</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 48rem; margin: 2rem auto; padding: 0 1rem; }
+    input { width: 100%; font: 1rem monospace; padding: .5rem; box-sizing: border-box; }
+    pre { background: #f4f4f4; padding: 1rem; overflow: auto; }
+    .error { color: #b00020; }
+  </style>
+</head>
+<body>
+  <h1>Simple training grammar</h1>
+  <p>Type a training description; the parsed JSON updates as you type.</p>
+  <input id="input" value="8km 40' (4 x 1000m 3'30&quot;/1k / 2' Z1; 2km Z1)" autofocus>
+  <pre id="output"></pre>
+
+  <!-- Defines the global `simple_training_parser`. -->
+  <script src="../dist/simple_training_grammar_parser.js"></script>
+  <script>
+    const input = document.getElementById('input');
+    const output = document.getElementById('output');
+    function update() {
+      try {
+        const text = input.value.trim();
+        output.textContent = JSON.stringify(text ? simple_training_parser.parse(text) : {}, null, 2);
+        output.className = '';
+      } catch (e) {
+        const col = e.location ? ` (column ${e.location.start.column})` : '';
+        output.textContent = e.message + col;
+        output.className = 'error';
+      }
+    }
+    input.addEventListener('input', update);
+    update();
+  </script>
+</body>
+</html>

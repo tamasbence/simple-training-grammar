@@ -1,0 +1,32 @@
+{
+  "name": "simple-training-grammar",
+  "version": "1.0.0",
+  "description": "A PEG.js grammar that parses short training descriptions (e.g. \"8km (4 x 1000m 3'30\"/1k / 2' Z1)\") into JSON.",
+  "author": "Bence Tamas",
+  "license": "MIT",
+  "private": true,
+  "main": "lib/index.js",
+  "bin": {
+    "parse-training": "bin/parse.js"
+  },
+  "files": [
+    "src",
+    "dist",
+    "lib",
+    "bin"
+  ],
+  "scripts": {
+    "build": "node scripts/build.js",
+    "check:build": "node scripts/build.js --check",
+    "parse": "node bin/parse.js",
+    "examples": "node scripts/examples.js",
+    "examples:update": "node scripts/examples.js --update",
+    "test": "npm run check:build && npm run examples"
+  },
+  "engines": {
+    "node": ">=14"
+  },
+  "devDependencies": {
+    "pegjs": "0.10.0"
+  }
+}

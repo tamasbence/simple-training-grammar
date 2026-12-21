@@ -1,0 +1,11 @@
+{
+  "distance": 6000,
+  "time": 2100,
+  "wind_direction": "45",
+  "wind_speed": 20,
+  "current_direction": "=<",
+  "current_speed": 4,
+  "wave_size": 2,
+  "temperature": 18,
+  "comment": "windy, choppy water"
+}

@@ -1,0 +1,7 @@
+{
+  "error": {
+    "name": "SyntaxError",
+    "message": "Heart rate must be between 80 and 220.",
+    "location": null
+  }
+}

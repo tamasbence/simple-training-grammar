@@ -1,0 +1,22 @@
+{
+  "distance": 2000,
+  "time": 405.3,
+  "intensity": {
+    "cadence": {
+      "type": "cadence",
+      "value": 32,
+      "unit": "/min",
+      "category": "external"
+    },
+    "rpe": {
+      "type": "rpe",
+      "value": 9,
+      "unit": "AU",
+      "category": "internal"
+    }
+  },
+  "tags": {
+    "race": null,
+    "boat": "1x"
+  }
+}
